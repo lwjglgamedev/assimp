@@ -32,9 +32,9 @@ pub fn build(b: *std.Build) !void {
         lib.root_module.addCMacro("OPENDDL_STATIC_LIBARY", "");
     }
 
-    lib.linkLibC();
+    lib.root_module.link_libcpp = true;
     if (target.result.abi != .msvc) {
-        lib.linkLibCpp();
+        lib.root_module.link_libcpp = true;
     }
 
     const config_h = b.addConfigHeader(
@@ -45,6 +45,26 @@ pub fn build(b: *std.Build) !void {
         .{ .ASSIMP_DOUBLE_PRECISION = use_double_precision },
     );
     lib.root_module.addConfigHeader(config_h);
+
+    const revision_h = b.addConfigHeader(
+        .{
+            .style = .{ .cmake = assimp.path("revision.h.in") },
+            .include_path = "revision.h",
+        },
+        .{
+            .GIT_COMMIT_HASH = "392a658f",
+            .GIT_BRANCH = "master",
+            .ASSIMP_VERSION_MAJOR = 6,
+            .ASSIMP_VERSION_MINOR = 0,
+            .ASSIMP_VERSION_PATCH = 5,
+            .ASSIMP_PACKAGE_VERSION = 0,
+            .CMAKE_SHARED_LIBRARY_PREFIX = "",
+            .LIBRARY_SUFFIX = "",
+            .CMAKE_DEBUG_POSTFIX = "",
+        },
+    );
+    lib.root_module.addConfigHeader(revision_h);
+
     lib.root_module.addIncludePath(assimp.path("include"));
     lib.root_module.addIncludePath(lazy_from_path("include", b));
 
@@ -141,48 +161,23 @@ pub fn build(b: *std.Build) !void {
 
     b.installArtifact(lib);
 
-    const example_cpp = b.addExecutable(.{
-        .name = "static-example-cpp",
-        .root_module = b.createModule(.{
-            .target = target,
-            .optimize = optimize,
-        }),
+    const assimp_module = b.addModule("root", .{
+        .root_source_file = b.path("src/root.zig"),
+        .target = target,
+        .optimize = optimize,
     });
-    example_cpp.root_module.addCSourceFiles(.{
-        .files = &[_][]const u8{"src/example.cpp"},
-        .flags = &[_][]const u8{"-std=c++17"},
-    });
-    example_cpp.linkLibrary(lib);
-    example_cpp.linkLibC();
-    if (target.result.abi != .msvc) {
-        example_cpp.linkLibCpp();
-    }
-    example_cpp.root_module.addIncludePath(assimp.path("include"));
-    if (target.result.os.tag == .windows) {
-        example_cpp.root_module.addCMacro("_WINDOWS", "");
-        example_cpp.root_module.addCMacro("_WIN32", "");
-    }
-    b.installArtifact(example_cpp);
 
-    const example_c = b.addExecutable(.{
-        .name = "static-example-c",
-        .root_module = b.createModule(.{
-            .target = target,
-            .optimize = optimize,
-        }),
+    const testStep = b.step("test", "Run assimp tests");
+
+    const tests = b.addTest(.{
+        .name = "assimp-tests",
+        .root_module = assimp_module,
     });
-    example_c.root_module.addCSourceFiles(.{
-        .files = &[_][]const u8{"src/example.c"},
-        .flags = &[_][]const u8{"-std=c99"},
-    });
-    example_c.linkLibrary(lib);
-    example_c.linkLibC();
-    example_c.root_module.addIncludePath(assimp.path("include"));
-    if (target.result.os.tag == .windows) {
-        example_c.root_module.addCMacro("_WINDOWS", "");
-        example_c.root_module.addCMacro("_WIN32", "");
-    }
-    b.installArtifact(example_c);
+    b.installArtifact(tests);
+
+    tests.root_module.linkLibrary(lib);
+
+    testStep.dependOn(&b.addRunArtifact(tests).step);
 }
 
 const unsupported_formats = [_][]const u8{
@@ -199,8 +194,8 @@ const sources = struct {
         "code/Common/BaseImporter.cpp",
         "code/Common/BaseProcess.cpp",
         "code/Common/Bitmap.cpp",
-        "code/Common/CreateAnimMesh.cpp",
         "code/Common/Compression.cpp",
+        "code/Common/CreateAnimMesh.cpp",
         "code/Common/DefaultIOStream.cpp",
         "code/Common/IOSystem.cpp",
         "code/Common/DefaultIOSystem.cpp",
@@ -209,6 +204,7 @@ const sources = struct {
         "code/Common/Exporter.cpp",
         "code/Common/Importer.cpp",
         "code/Common/ImporterRegistry.cpp",
+        "code/Common/IOSystem.cpp",
         "code/Common/material.cpp",
         "code/Common/PostStepRegistry.cpp",
         "code/Common/RemoveComments.cpp",
