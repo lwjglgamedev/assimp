@@ -48,8 +48,8 @@ pub fn build(b: *std.Build) !void {
 
     const revision_h = b.addConfigHeader(
         .{
-            .style = .{ .cmake = assimp.path("revision.h.in") },
-            .include_path = "revision.h",
+            .style = .{ .cmake = assimp.path("include/assimp/revision.h.in") },
+            .include_path = "assimp/revision.h",
         },
         .{
             .GIT_COMMIT_HASH = "392a658f",
@@ -76,8 +76,11 @@ pub fn build(b: *std.Build) !void {
     lib.root_module.addIncludePath(assimp.path("contrib/unzip"));
     lib.root_module.addIncludePath(assimp.path("contrib/zlib"));
     lib.root_module.addIncludePath(assimp.path("contrib/openddlparser/include"));
+    lib.root_module.addIncludePath(assimp.path("contrib/utf8cpp/source"));
 
     lib.root_module.addCMacro("RAPIDJSON_HAS_STDSTRING", "1");
+    lib.root_module.addCMacro("ASSIMP_BUILD_NO_USD_IMPORTER", "");
+    lib.root_module.addCMacro("ASSIMP_BUILD_NO_VRML_IMPORTER", "");
 
     lib.installConfigHeader(config_h);
     lib.installHeadersDirectory(
@@ -182,6 +185,7 @@ pub fn build(b: *std.Build) !void {
 
 const unsupported_formats = [_][]const u8{
     "C4D", // fails to build, MSVC only
+    "M3D", // fails to build
 };
 
 const sources = struct {
@@ -255,6 +259,8 @@ const sources = struct {
         "code/PostProcessing/TextureTransform.cpp",
         "code/PostProcessing/TriangulateProcess.cpp",
         "code/PostProcessing/ValidateDataStructure.cpp",
+        "code/AssetLib/glTFCommon/glTFCommon.cpp",
+        "code/AssetLib/VRML/VrmlConverter.cpp",
     };
 
     const libraries = struct {
@@ -308,6 +314,9 @@ const sources = struct {
         };
         pub const clipper = [_][]const u8{
             "contrib/clipper/clipper.cpp",
+        };
+        pub const pugixml = [_][]const u8{
+            "contrib/pugixml/src/pugixml.cpp",
         };
         pub const openddlparser = [_][]const u8{
             "contrib/openddlparser/code/OpenDDLParser.cpp",
@@ -411,7 +420,6 @@ const sources = struct {
             "code/AssetLib/FBX/FBXUtil.cpp",
         };
         pub const glTF = [_][]const u8{
-            "code/AssetLib/glTF/glTFCommon.cpp",
             "code/AssetLib/glTF/glTFExporter.cpp",
             "code/AssetLib/glTF/glTFImporter.cpp",
         };
@@ -451,14 +459,15 @@ const sources = struct {
             "code/AssetLib/LWO/LWOBLoader.cpp",
             "code/AssetLib/LWO/LWOLoader.cpp",
             "code/AssetLib/LWO/LWOMaterial.cpp",
-            "code/AssetLib/LWS/LWSLoader.cpp",
         };
         pub const LWS = [_][]const u8{
+            "code/AssetLib/LWS/LWSLoader.cpp",
+        };
+        pub const M3D = [_][]const u8{
             "code/AssetLib/M3D/M3DExporter.cpp",
             "code/AssetLib/M3D/M3DImporter.cpp",
             "code/AssetLib/M3D/M3DWrapper.cpp",
         };
-        pub const M3D = [_][]const u8{};
         pub const MD2 = [_][]const u8{
             "code/AssetLib/MD2/MD2Loader.cpp",
         };

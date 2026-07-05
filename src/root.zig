@@ -216,7 +216,7 @@ test "assimp version" {
 }
 
 test "load model and process meshes" {
-    const model_path = "zig-pkg/N-V-__8AACI1agiq-JJtHIb-h7Td-FFZ-HgD1WOpv1g_Vl3w/test/models/glTF/BoxTextured-glTF/BoxTextured.gltf";
+    const model_path = "zig-pkg/N-V-__8AAIXDnA63pHaxPutkZU6w4bBIuJKhlxjxB1TQ9TLW/test/models/glTF/BoxTextured-glTF/BoxTextured.gltf";
 
     const flags = aiProcess_Triangulate | aiProcess_GenNormals;
     const scene = aiImportFile(model_path, flags) orelse {

@@ -14,7 +14,7 @@
     .dependencies = .{
         .assimp = .{
             .url = "https://github.com/assimp/assimp/archive/v6.0.5.tar.gz",
-            .hash = "N-V-__8AACI1agiq-JJtHIb-h7Td-FFZ-HgD1WOpv1g_Vl3w",
+            .hash = "N-V-__8AAIXDnA63pHaxPutkZU6w4bBIuJKhlxjxB1TQ9TLW",
         },
     },
 }
