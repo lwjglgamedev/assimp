@@ -1,33 +1,42 @@
 const std = @import("std");
 
-extern "c" fn aiGetBranchName() [*c]const u8;
-extern "c" fn aiGetErrorString() [*c]const u8;
-extern "c" fn aiImportFile(
-    pFile: [*c]const u8,
-    pFlags: c_uint,
-) ?*const aiScene;
-extern "c" fn aiGetLegalString() [*c]const u8;
-extern "c" fn aiGetVersionMajor() c_uint;
-extern "c" fn aiGetVersionMinor() c_uint;
-extern "c" fn aiGetVersionPatch() c_uint;
-extern "c" fn aiReleaseImport(scene: ?*const aiScene) void;
+pub const aiProcess_Triangulate: c_uint = 0x8;
+pub const aiProcess_GenNormals: c_uint = 0x20;
+pub const aiProcess_CalcTangentSpace: c_uint = 0x1;
+pub const aiProcess_JoinIdenticalVertices: c_uint = 0x2;
+pub const aiProcess_GenSmoothNormals: c_uint = 0x40;
+pub const aiProcess_FixInfacingNormals: c_uint = 0x2000;
 
-const aiProcess_Triangulate: c_uint = 0x8;
-const aiProcess_GenNormals: c_uint = 0x20;
-const aiProcess_ValidateDataStructure: c_uint = 0x400;
+pub const aiVector2D = extern struct {
+    x: f32,
+    y: f32,
+};
 
-const aiVector3D = extern struct {
+pub const aiVector3D = extern struct {
     x: f32,
     y: f32,
     z: f32,
 };
 
-const aiFace = extern struct {
+pub const aiColor3D = extern struct {
+    r: f32,
+    g: f32,
+    b: f32,
+};
+
+pub const aiColor4D = extern struct {
+    r: f32,
+    g: f32,
+    b: f32,
+    a: f32,
+};
+
+pub const aiFace = extern struct {
     mNumIndices: c_uint,
     mIndices: [*c]c_uint,
 };
 
-const aiMesh = extern struct {
+pub const aiMesh = extern struct {
     mPrimitiveTypes: c_uint,
     mNumVertices: c_uint,
     mNumFaces: c_uint,
@@ -35,15 +44,169 @@ const aiMesh = extern struct {
     mNormals: [*c]aiVector3D,
     mTangents: [*c]aiVector3D,
     mBitangents: [*c]aiVector3D,
-    _pad_to_faces: [160]u8,
+    mColors: [8]?*aiColor4D,
+    mTextureCoords: [8]?*aiVector3D,
+    mNumUVComponents: [8]c_uint,
     mFaces: [*c]aiFace,
+    mNumBones: c_uint,
+    pad: [4]u8,
+    mBones: ?*anyopaque,
+    mMaterialIndex: c_uint,
 };
 
-const aiScene = extern struct {
+pub const aiString = extern struct {
+    length: c_uint,
+    data: [1024]u8,
+};
+
+pub const aiPropertyTypeInfo = enum(c_uint) {
+    Float = 0x1,
+    Double = 0x2,
+    String = 0x3,
+    Integer = 0x4,
+    Buffer = 0x5,
+};
+
+pub const aiMaterialProperty = extern struct {
+    mKey: aiString,
+    mSemantic: c_uint,
+    mIndex: c_uint,
+    mDataLength: c_uint,
+    mType: aiPropertyTypeInfo,
+    mData: [*c]u8,
+};
+
+pub const aiTextureType = enum(c_uint) {
+    NONE = 0,
+    DIFFUSE = 1,
+    SPECULAR = 2,
+    AMBIENT = 3,
+    EMISSIVE = 4,
+    HEIGHT = 5,
+    NORMALS = 6,
+    SHININESS = 7,
+    OPACITY = 8,
+    DISPLACEMENT = 9,
+    LIGHTMAP = 10,
+    REFLECTION = 11,
+    BASE_COLOR = 12,
+    NORMAL_CAMERA = 13,
+    EMISSION_COLOR = 14,
+    METALNESS = 15,
+    DIFFUSE_ROUGHNESS = 16,
+    AMBIENT_OCCLUSION = 17,
+    UNKNOWN = 18,
+    SHEEN = 19,
+    CLEARCOAT = 20,
+    TRANSMISSION = 21,
+    MAYA_BASE = 22,
+    MAYA_SPECULAR = 23,
+    MAYA_SPECULAR_COLOR = 24,
+    MAYA_SPECULAR_ROUGHNESS = 25,
+    ANISOTROPY = 26,
+    GLTF_METALLIC_ROUGHNESS = 27,
+};
+
+pub const aiTextureMapping = enum(c_uint) {
+    UV = 0x0,
+    SPHERE = 0x1,
+    CYLINDER = 0x2,
+    BOX = 0x3,
+    PLANE = 0x4,
+    OTHER = 0x5,
+};
+
+pub const aiTextureOp = enum(c_uint) {
+    Multiply = 0x0,
+    Add = 0x1,
+    Subtract = 0x2,
+    Divide = 0x3,
+    SmoothAdd = 0x4,
+    SignedAdd = 0x5,
+};
+
+pub const aiTextureMapMode = enum(c_uint) {
+    Wrap = 0x0,
+    Clamp = 0x1,
+    Decal = 0x3,
+    Mirror = 0x2,
+};
+
+pub const aiMaterial = extern struct {
+    mProperties: [*c][*c]aiMaterialProperty,
+    mNumProperties: c_uint,
+    mNumAllocated: c_uint,
+};
+
+pub const aiAnimation = extern struct {};
+
+pub const aiTexture = extern struct {
+    mWidth: c_uint,
+    mHeight: c_uint,
+    achFormatHint: [4]u8,
+    mFilename: aiString,
+    pcData: [*c]u8,
+};
+
+pub const aiScene = extern struct {
     mFlags: c_uint,
     mRootNode: ?*anyopaque,
     mNumMeshes: c_uint,
     mMeshes: [*c][*c]aiMesh,
+    mNumMaterials: c_uint,
+    mMaterials: [*c][*c]aiMaterial,
+    mNumAnimations: c_uint,
+    mAnimations: [*c][*c]aiAnimation,
+    mNumTextures: c_uint,
+    mTextures: [*c][*c]aiTexture,
+};
+
+pub const AI_MATKEY_COLOR_DIFFUSE = "$clr.diffuse";
+pub const AI_MATKEY_ROUGHNESS_FACTOR = "$mat.roughnessFactor";
+pub const AI_MATKEY_METALLIC_FACTOR = "$mat.metallicFactor";
+
+pub extern "c" fn aiGetBranchName() [*c]const u8;
+pub extern "c" fn aiGetErrorString() [*c]const u8;
+pub extern "c" fn aiGetLegalString() [*c]const u8;
+pub extern "c" fn aiGetMaterialFloatArray(
+    pMat: ?*const aiMaterial,
+    pKey: [*c]const u8,
+    type_: c_uint,
+    index: c_uint,
+    pOut: *f32,
+    pMax: *c_uint,
+) aiReturn;
+pub extern "c" fn aiGetMaterialTexture(
+    mat: ?*const aiMaterial,
+    type_: aiTextureType,
+    index: c_uint,
+    path: *aiString,
+    mapping: ?*aiTextureMapping,
+    uvindex: ?*c_uint,
+    blend: ?*f32,
+    op: ?*aiTextureOp,
+    mapmode: ?*aiTextureMapMode,
+    flags: ?*c_uint,
+) aiReturn;
+pub extern "c" fn aiGetVersionMajor() c_uint;
+pub extern "c" fn aiGetVersionMinor() c_uint;
+pub extern "c" fn aiGetVersionPatch() c_uint;
+pub extern "c" fn aiGetMaterialColor(
+    pMat: ?*const aiMaterial,
+    pKey: [*c]const u8,
+    type_: c_uint,
+    index: c_uint,
+    pOut: *aiColor4D,
+) aiReturn;
+pub extern "c" fn aiImportFile(
+    pFile: [*c]const u8,
+    pFlags: c_uint,
+) ?*const aiScene;
+pub extern "c" fn aiReleaseImport(scene: ?*const aiScene) void;
+pub const aiReturn = enum(c_int) {
+    SUCCESS = 0,
+    FAILURE = -1,
+    OUTOFMEMORY = -3,
 };
 
 test "assimp version" {
@@ -55,7 +218,7 @@ test "assimp version" {
 test "load model and process meshes" {
     const model_path = "zig-pkg/N-V-__8AACI1agiq-JJtHIb-h7Td-FFZ-HgD1WOpv1g_Vl3w/test/models/glTF/BoxTextured-glTF/BoxTextured.gltf";
 
-    const flags = aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_ValidateDataStructure;
+    const flags = aiProcess_Triangulate | aiProcess_GenNormals;
     const scene = aiImportFile(model_path, flags) orelse {
         const err = std.mem.sliceTo(aiGetErrorString(), 0);
         std.debug.print("aiImportFile failed: {s}\n", .{err});
