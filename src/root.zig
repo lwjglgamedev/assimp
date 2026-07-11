@@ -8,6 +8,36 @@ pub const aiProcess_GenSmoothNormals: c_uint = 0x40;
 pub const aiProcess_LimitBoneWeights: c_uint = 0x200;
 pub const aiProcess_FixInfacingNormals: c_uint = 0x2000;
 
+pub const aiMatrix4x4 = extern struct {
+    a1: f32,
+    a2: f32,
+    a3: f32,
+    a4: f32,
+    b1: f32,
+    b2: f32,
+    b3: f32,
+    b4: f32,
+    c1: f32,
+    c2: f32,
+    c3: f32,
+    c4: f32,
+    d1: f32,
+    d2: f32,
+    d3: f32,
+    d4: f32,
+};
+pub const aiQuaternion = extern struct { w: f32, x: f32, y: f32, z: f32 };
+pub const aiVertexWeight = extern struct { mVertexId: c_uint, mWeight: f32 };
+pub const aiBone = extern struct { mName: aiString, mNumWeights: c_uint, mArmature: ?*aiNode, mNode: ?*aiNode, mWeights: [*c]aiVertexWeight, mOffsetMatrix: aiMatrix4x4 };
+pub const aiNode = extern struct { mName: aiString, mTransformation: aiMatrix4x4, mParent: ?*aiNode, mNumChildren: c_uint, mChildren: [*c]?*aiNode, mNumMeshes: c_uint, mMeshes: [*c]c_uint };
+pub const aiVectorKey = extern struct { mTime: f64, mValue: aiVector3D };
+pub const aiQuatKey = extern struct { mTime: f64, mValue: aiQuaternion };
+pub const aiNodeAnim = extern struct { mNodeName: aiString, mNumPositionKeys: c_uint, mPositionKeys: [*c]aiVectorKey, mNumRotationKeys: c_uint, mRotationKeys: [*c]aiQuatKey, mNumScalingKeys: c_uint, mScalingKeys: [*c]aiVectorKey, mPreState: aiAnimBehaviour, mPostState: aiAnimBehaviour };
+pub const aiAnimation = extern struct { mName: aiString, mDuration: f64, mTicksPerSecond: f64, mNumChannels: c_uint, mChannels: [*c][*c]aiNodeAnim, mNumMeshChannels: c_uint, mMeshChannels: [*c]?*anyopaque, mNumMorphMeshChannels: c_uint, mMorphMeshChannels: [*c]?*anyopaque };
+
+// aiAnimBehaviour enum
+pub const aiAnimBehaviour = enum(c_uint) { DEFAULT = 0, CONSTANT = 1, LINEAR = 2, REPEAT = 3 };
+
 pub const aiVector2D = extern struct {
     x: f32,
     y: f32,
@@ -51,7 +81,7 @@ pub const aiMesh = extern struct {
     mFaces: [*c]aiFace,
     mNumBones: c_uint,
     pad: [4]u8,
-    mBones: ?*anyopaque,
+    mBones: [*c][*c]aiBone,
     mMaterialIndex: c_uint,
 };
 
@@ -139,8 +169,6 @@ pub const aiMaterial = extern struct {
     mNumAllocated: c_uint,
 };
 
-pub const aiAnimation = extern struct {};
-
 pub const aiTexture = extern struct {
     mWidth: c_uint,
     mHeight: c_uint,
@@ -151,7 +179,7 @@ pub const aiTexture = extern struct {
 
 pub const aiScene = extern struct {
     mFlags: c_uint,
-    mRootNode: ?*anyopaque,
+    mRootNode: ?*aiNode,
     mNumMeshes: c_uint,
     mMeshes: [*c][*c]aiMesh,
     mNumMaterials: c_uint,
