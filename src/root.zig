@@ -30,10 +30,15 @@ pub const aiQuaternion = extern struct { w: f32, x: f32, y: f32, z: f32 };
 pub const aiVertexWeight = extern struct { mVertexId: c_uint, mWeight: f32 };
 pub const aiBone = extern struct { mName: aiString, mNumWeights: c_uint, mArmature: ?*aiNode, mNode: ?*aiNode, mWeights: [*c]aiVertexWeight, mOffsetMatrix: aiMatrix4x4 };
 pub const aiNode = extern struct { mName: aiString, mTransformation: aiMatrix4x4, mParent: ?*aiNode, mNumChildren: c_uint, mChildren: [*c]?*aiNode, mNumMeshes: c_uint, mMeshes: [*c]c_uint };
-pub const aiVectorKey = extern struct { mTime: f64, mValue: aiVector3D };
+pub const aiVectorKey = extern struct {
+    mTime: f64,
+    mValue: aiVector3D,
+    mInterpolation: c_uint,
+};
 pub const aiQuatKey = extern struct {
     mTime: f64,
     mValue: aiQuaternion align(4),
+    mInterpolation: c_uint,
 };
 pub const aiNodeAnim = extern struct { mNodeName: aiString, mNumPositionKeys: c_uint, mPositionKeys: [*c]aiVectorKey, mNumRotationKeys: c_uint, mRotationKeys: [*c]aiQuatKey, mNumScalingKeys: c_uint, mScalingKeys: [*c]aiVectorKey, mPreState: aiAnimBehaviour, mPostState: aiAnimBehaviour };
 pub const aiAnimation = extern struct { mName: aiString, mDuration: f64, mTicksPerSecond: f64, mNumChannels: c_uint, mChannels: [*c][*c]aiNodeAnim, mNumMeshChannels: c_uint, mMeshChannels: [*c]?*anyopaque, mNumMorphMeshChannels: c_uint, mMorphMeshChannels: [*c]?*anyopaque };
