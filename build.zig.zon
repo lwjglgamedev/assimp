@@ -10,7 +10,7 @@
         "include",
         "src",
     },
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .assimp = .{
             .url = "https://github.com/assimp/assimp/archive/v6.0.5.tar.gz",
