@@ -249,7 +249,7 @@ pub const aiReturn = enum(c_int) {
 test "assimp version" {
     try std.testing.expectEqual(6, aiGetVersionMajor());
     try std.testing.expectEqual(0, aiGetVersionMinor());
-    try std.testing.expectEqual(5, aiGetVersionPatch());
+    try std.testing.expectEqual(6, aiGetVersionPatch());
 }
 
 test "load model and process meshes" {

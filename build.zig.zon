@@ -1,6 +1,6 @@
 .{
     .name = .zig_assimp,
-    .version = "6.0.5",
+    .version = "6.0.6",
     .fingerprint = 0x3e92a7cf82724af0,
     .paths = .{
         "build.zig",
@@ -13,7 +13,7 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .assimp = .{
-            .url = "https://github.com/assimp/assimp/archive/v6.0.5.tar.gz",
+            .url = "https://github.com/assimp/assimp/archive/v6.0.6.tar.gz",
             .hash = "N-V-__8AAIXDnA63pHaxPutkZU6w4bBIuJKhlxjxB1TQ9TLW",
         },
     },
