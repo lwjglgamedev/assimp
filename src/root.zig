@@ -5,6 +5,7 @@ pub const aiProcess_JoinIdenticalVertices: c_uint = 0x2;
 pub const aiProcess_Triangulate: c_uint = 0x8;
 pub const aiProcess_GenNormals: c_uint = 0x20;
 pub const aiProcess_GenSmoothNormals: c_uint = 0x40;
+pub const aiProcess_PreTransformVertices: c_uint = 0x100;
 pub const aiProcess_LimitBoneWeights: c_uint = 0x200;
 pub const aiProcess_FixInfacingNormals: c_uint = 0x2000;
 
